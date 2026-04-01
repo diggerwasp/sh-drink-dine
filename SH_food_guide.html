@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上海美食指南 - 100+家真爱好店</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f5f5f5; color: #333; line-height: 1.6;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 {
+            text-align: center; font-size: 24px; margin: 20px 0 5px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .subtitle { text-align: center; color: #888; font-size: 13px; margin-bottom: 25px; }
+        .category {
+            background: #e74c3c; color: white; padding: 10px 20px;
+            border-radius: 8px 8px 0 0; font-size: 16px; font-weight: bold;
+            margin-top: 25px;
+        }
+        .subcategory {
+            background: #f8d7da; color: #721c24; padding: 6px 20px;
+            font-size: 14px; font-weight: bold; border-bottom: 1px solid #eee;
+        }
+        .restaurant-card {
+            background: white; padding: 12px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex; align-items: flex-start; gap: 12px;
+        }
+        .restaurant-card:last-child { border-radius: 0 0 8px 8px; }
+        .card-main { flex: 1; }
+        .restaurant-name {
+            font-size: 16px; font-weight: bold; color: #c0392b;
+            cursor: pointer;
+        }
+        .restaurant-name:hover { text-decoration: underline; }
+        .restaurant-addr { font-size: 12px; color: #888; margin-top: 2px; }
+        .restaurant-addr::before { content: "📍 "; }
+        .restaurant-desc { font-size: 13px; color: #666; margin-top: 3px; }
+        .restaurant-dishes { font-size: 12px; color: #999; margin-top: 2px; }
+        .restaurant-dishes span { color: #e67e22; }
+        .restaurant-reason {
+            font-size: 12px; color: #555; margin-top: 5px;
+            background: #fef9e7; padding: 6px 10px; border-radius: 4px;
+            border-left: 3px solid #f0c040; line-height: 1.5;
+        }
+        .btn-group { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+        .copy-btn, .fav-btn {
+            border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer;
+            font-size: 12px; white-space: nowrap; transition: all 0.2s;
+        }
+        .copy-btn {
+            background: #e74c3c; color: white;
+        }
+        .copy-btn:hover { background: #c0392b; }
+        .copy-btn.copied { background: #27ae60; }
+        .fav-btn {
+            background: #f0f0f0; color: #999;
+        }
+        .fav-btn:hover { background: #ffe0b2; color: #e67e22; }
+        .fav-btn.faved { background: #fff3e0; color: #e67e22; }
+        .fav-section {
+            background: linear-gradient(135deg, #f39c12, #e67e22); color: white;
+            padding: 10px 20px; border-radius: 8px 8px 0 0;
+            font-size: 16px; font-weight: bold; margin-top: 0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .fav-section .fav-count {
+            font-size: 13px; font-weight: normal; opacity: 0.9;
+        }
+        .fav-empty {
+            background: white; padding: 20px; text-align: center;
+            color: #bbb; font-size: 14px; border-radius: 0 0 8px 8px;
+        }
+        .fav-card {
+            background: #fffbf0; border-left: 3px solid #f0c040;
+        }
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.8); color: white; padding: 10px 24px;
+            border-radius: 8px; font-size: 14px; display: none; z-index: 999;
+        }
+        .stats {
+            text-align: center; color: #888; font-size: 12px;
+            margin: 20px 0; padding-top: 10px; border-top: 1px solid #eee;
+        }
+        .search-box {
+            width: 100%; padding: 10px 16px; border: 2px solid #ddd;
+            border-radius: 8px; font-size: 15px; margin-bottom: 15px;
+            outline: none;
+        }
+        .search-box:focus { border-color: #e74c3c; }
+        .copy-all-btn {
+            display: block; width: 100%; padding: 12px;
+            background: #2c3e50; color: white; border: none;
+            border-radius: 8px; font-size: 15px; cursor: pointer;
+            margin-bottom: 15px;
+        }
+        .copy-all-btn:hover { background: #1a252f; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>上海美食指南</h1>
+        <p class="subtitle">浓缩11年的上海吃喝精华，足足100+家真爱好店 | 来源：企鹅吃喝指南</p>
+
+        <input type="text" class="search-box" placeholder="搜索餐厅名、菜系、地址..." oninput="filterRestaurants(this.value)">
+        <button class="copy-all-btn" onclick="copyAllNames()">复制全部餐厅名（方便批量搜索）</button>
+
+        <div id="toast" class="toast"></div>
+        <div id="favorites"></div>
+        <div id="content"></div>
+        <p class="stats">共收录约 120 家餐厅 | 点击餐厅名或复制按钮即可复制到剪贴板，粘贴到大众点评搜索</p>
+    </div>
+
+<script>
+const data = [
+  {
+    category: "01 主打清鲜的闽粤",
+    subs: [
+      {
+        sub: "正餐",
+        items: [
+          { name: "惠食佳", desc: "妥帖经典粤菜，适合正式宴请", dishes: "炖汤、啫啫煲、茶点", reason: "炖汤文火慢炖，能喝出食材自己的鲜味；招牌的啫啫煲，猛火快攻，镬气十足；茶点出品比一般连锁酒楼更精细；甚至20出头的外卖，都能吃得舒舒服服。" },
+          { name: "景煊", desc: "市区精致粤菜", dishes: "松露糖沙翁、鸡子戈渣", reason: "午市点心出品在上海无出其右，松露糖沙翁、鸡子戈渣等都是外面粤菜馆少有的菜式。" },
+          { name: "瑰禧", desc: "菁禧荟副牌，人均300左右", dishes: "海鲜、普宁豆腐", reason: "人均300左右（人多更划算），品质相当靠谱的海鲜，水准一流的普宁豆腐，收获远超价位段的服务。" },
+          { name: "潮人姐妹轩", addr: "海宁路269号森林湾大厦B座104室", desc: "开了近20年，海鲜每日从汕头空运", dishes: "生腌虾蟹、煎马头鱼、白灼鱿鱼、卤水拼盘、芋泥百果", reason: "连时蔬咸杂等配角都找人订制；环境雅致，出品一直很稳定，是编辑部的首选。冬天的牛肉火锅也很棒。" },
+          { name: "阿文潮汕食府", desc: "食材地道，价格亲民", dishes: "薄壳、花蟹、湿炒粿条", reason: "菜式更像潮汕当地的小馆子，适合和亲密朋友相聚，嗦薄壳、挑鱼肉、啃花蟹，酒后来一盘湿炒粿条，质朴又满足。" },
+          { name: "渔哥·湛江", desc: "粤西风格，多家分店", dishes: "焗海立鱼、凉拌生蚝仔、冬瓜蛤蜊汤、脆皮鸡", reason: "能吃到不少当地才有的特色食材，比如腌葱和徐闻腌粉、田艾籺、蛤篓叶。脆皮鸡皮脆脂丰，比很多贵价粤菜馆还好。" },
+          { name: "潮凤", desc: "外滩附近，适合带朋友", dishes: "小菜、点心", reason: "带来上海旅游的朋友吃饭，外滩附近合适选择。有包房，几十块的小菜做得挺稳妥，点心也不错。" },
+        ]
+      },
+      {
+        sub: "茶餐厅、大排档",
+        items: [
+          { name: "港季", desc: "新荣记旗下", dishes: "港式烧腊、XO酱干炒牛河、菠萝咕咾肉、菠萝包", reason: "技术水准在线、价格也对得起出品。招牌港式烧腊出品很正点，港式茶餐厅标配基本都在水准线上。" },
+          { name: "南北湘", addr: "长寿路街道上海国际时尚教育中心-K楼", desc: "广粤家常菜到主厨融合，吃辣菜鸟友好", dishes: "五指毛桃海底椰鸡煲", reason: "鲜甜咸香微辣为主。五指毛桃海底椰鸡煲，用广东阳江养足280天的煽鸡，放足量海底椰、五指毛桃小火慢煲3-4小时以上。" },
+          { name: "威皇", desc: "老店，价格实惠", dishes: "花雕酒煲鸡、小海鲜、热气牛肉", reason: "冬天想吃甜甜醉鸡煲习惯性想到的选择。用花雕酒煲鸡，酒香鸡香缠绵交错，小炒也不错吃，价格实惠。" },
+          { name: "煲山海", addr: "定西路591号(定西路新华路交叉口)", desc: "广式啫啫煲，明档厨房", dishes: "沙姜啫清远鸡、丝瓜粥水、煎蚝烙", reason: "热煲从玻璃明档厨房送上餐桌，不消半分钟，吃的就是一口热气。" },
+          { name: "甘草潮夜档", desc: "宵夜好去处", dishes: "帝王蟹、小青龙、象拔蚌、竹蛏王", reason: "爱了许多年的宵夜店之一。主打各种生猛海鲜，品质都非常不错，一锅清水锅，就吃食材本身的鲜美。" },
+          { name: "小粤楼", desc: "梅陇传奇小店", dishes: "黄鳝饭、传统粤菜", reason: "仅凭一碗黄鳝饭，就让人心甘情愿一去再去，提前预定还能吃到不少传统粤菜，功夫深得很。" },
+          { name: "33度·新季港式烧鹅王", addr: "青浦区华志路555号A区17幢103", desc: "远在青浦，碳炉每日现烤", dishes: "烧鹅、葱油鸡、黄鳝煲仔饭", reason: "烧鹅、肥叉、烧肉都是用碳炉每日现烤，标致不输广东本地，且鹅和鸡还是从老家速运。" },
+        ]
+      },
+      {
+        sub: "粤式小吃",
+        items: [
+          { name: "盈田盈粥庄", desc: "粥底火锅", dishes: "八头鲍、象拔蚌、天鹅蛋", reason: "每个冬天必定会吃。后厨每天清晨6点开始熬粥，大火一直熬到10点开门，米粒煮到开花；生料也新鲜，价格不贵。" },
+          { name: "升记", addr: "杨宅路85号", desc: "广式猪杂粥，夜宵选择", dishes: "各部位猪杂粥", reason: "食材新鲜，部位选择较多，猪杂都是老板每天从批发市场亲自挑的。不错的夜宵选择。" },
+          { name: "陶香煲仔饭", desc: "市区煲仔饭不二推荐", dishes: "鳝丝陈皮、牛蛙黑胡椒煲仔饭", reason: "瓦煲正宗，从当地请来的大厨现点现做，锅巴起得非常漂亮。用料扎实，一个月会去好几次。" },
+          { name: "佳记", desc: "惠食佳旗下，啫粉专门店", dishes: "牛杂啫粉、汤粉", reason: "用地道猪肠粉，口感软糯米香扎实。招牌牛杂啫粉地道老广味，咸里带点微甜，细腻又复杂的酱香，极具辨识度。" },
+          { name: "鲜斩烧味", desc: "各色烧腊", dishes: "中山bb鸽(38元/只)、烧鹅", reason: "中山bb鸽选的18天中山石岐鸽，38元/只也能做到肉质细嫩、鸽皮香脆。还有中山、顺德本地乡愁小吃，算是一股清流。" },
+          { name: "刘卜", desc: "正统潮州溪口卤鹅", dishes: "卤鹅（自家鹅厂狮头鹅）", reason: "拒绝改良，从鹅到卤水，0.85:1高还原度再现潮州老店的滋味。卤水是传承超过50年的老卤，香气内敛，滋味深厚。" },
+          { name: "匠心小厨烧烤店", desc: "梅陇市场附近", dishes: "海鲜类烤串", reason: "海鲜类烤串很不错，食材足够新鲜，料理过程很细致，物超所值。" },
+        ]
+      },
+      {
+        sub: "闽菜",
+        items: [
+          { name: "遇外滩", desc: "福建各城市特色食材", dishes: "东山手钓鱿鱼、鲟龙鱼筋、河田鸡", reason: "能吃到福建各个城市的特色食材，提前点单更有许多惊喜，后厨底子扎实，调味和搭配都很出彩。" },
+          { name: "亚英餐厅", desc: "真如，厦门排挡", dishes: "海鲜、五香、海蛎煎、面线糊、牛肉羹", reason: "妥帖家常的厦门排挡，菜单贴满墙壁，水池里直接看鱼点单。擅长料理海鲜，火候到位，调味适中，很能突出食材本身的鲜甜。" },
+          { name: "临家·闽南宴", desc: "厦门本店近10年", dishes: "章鱼、小管、茶油猪肚炖蛋、套肠", reason: "本店在厦门开了近10年，做法正统。能找到平价闽菜馆不会有的传统菜式：茶油猪肚炖蛋、永春醋猪脚、制作步骤繁琐的套肠。" },
+          { name: "闽和南·欢宴", desc: "苏州湾附近", dishes: "永春老醋鳗鱼、白萝卜焖饭、葱蓉包", reason: "永春老醋鳗鱼与白萝卜焖饭是一绝，都是闽南菜擅长的浓醇甜润；招牌葱蓉包松软油润。" },
+          { name: "吴记鲜定味", desc: "台湾菜，非常全能", dishes: "白灼肝连、凤梨苦瓜鸡煲、破布子蒸午鱼", reason: "开了很多年，既有精致小菜，也有镇场面的大菜和汤锅，而且什么菜都做得不错，闭眼点都不出错。" },
+          { name: "台南担仔面", desc: "开了30多年", dishes: "拌面、卤味拼盘、蚵仔、筒仔米糕、胡椒饼", reason: "拌面在肉臊里揉进了蒜末，还放了虾酱胡椒粉，鲜味非常立体。" },
+          { name: "随时见", desc: "虹梅路，台湾融合小馆", dishes: "生蚵油条饭", reason: "尤其喜欢生蚵油条饭，典型的台湾底子，上海料子。蚵仔的鲜、韭菜的辛香和油条的香层层叠加。" },
+          { name: "龙岩菜", desc: "背靠龙岩商会，非常正宗", dishes: "清蒸河田鸡、五指毛桃蒸土猪手、客家小炒", reason: "能吃到不少龙岩本地的山野食材，原汁原味。客家小炒，炒大肠炒猪舌都是生炒，火候很不错。" },
+          { name: "闽馨风味馆", desc: "闽北浦城菜，鲜辣够味", dishes: "熏鹅、板鸭、河鲜", reason: "有不少山野腊货，尤其喜欢大米桂叶熏制过的熏鹅；老母鸭做的板鸭与糟菜同蒸，弹嫩入味。融合了江浙清鲜和江西鲜辣。" },
+          { name: "生态种植园", desc: "青浦重固镇，农家乐天花板", dishes: "红嘴土鸭、野生翘嘴、跑山藏香猪", reason: "130亩菜园和果园，与农学院建联的菌菇基地。不少品种都是从老家特意带来引种的，做得一手原汁原味的福建三明风味土菜。" },
+          { name: "三明沙县小吃旗舰店", desc: "当地小吃博物馆", dishes: "豆腐丸、扁肉、芋饺、烧卖、板鸭", reason: "在这里你能吃到真正沙县人会吃的豆腐丸、扁肉、拌面、芋饺、烧卖、板鸭……" },
+          { name: "鲤李炖汤牛肉", desc: "大学路，地道泉州风味", dishes: "五香卷、牛肉羹、牛排、醋肉、菜粿", reason: "五香卷炸到焦黄，外酥里糯，配的高塔甜辣酱一秒穿越泉州街头；牛肉羹滑、脆、嫩，是记忆中的味道。" },
+        ]
+      }
+    ]
+  },
+  {
+    category: "02 香辣鲜活·川赣两湖云桂",
+    subs: [
+      {
+        sub: "川菜",
+        items: [
+          { name: "老吴家川菜", desc: "地道成都味，红油菜居多", dishes: "夫妻肺片、蒜泥白肉、火爆腰花", reason: "食材品质不错、火候拿捏得刚好，是四川街边认真做菜小馆子的味道。红油香很正。" },
+          { name: "竹屋", desc: "市区百吃不厌，价格实惠", dishes: "小炒鸡胗、鱼香肉丝、火爆黄喉", reason: "小炒鸡胗每次必点，放了青椒和野山椒，又加入蒜薹段，下饭下酒；鱼香肉丝味型正，咸酸甜辣兼有。" },
+          { name: "张记川味苑", addr: "黄浦区淮海中路中环广场1F", desc: "小河帮川菜", dishes: "火爆腰花、鲜锅兔", reason: "火爆腰花火候掌握得当，先脆后嫩；鲜锅兔的辣味有层次，既有线椒清香，也有小米辣热辣，还有泡椒酸辣。最难得是辣中带鲜。" },
+          { name: "坛·四川料理", desc: "豫园，成都名店廊桥副线", dishes: "辣子鸡、猪肝、红油菜式", reason: "基本功跟某些贵价川菜都不输。油辣子炼得香，连芝麻都炸到香酥；辣子鸡、猪肝的火候也很到位。" },
+          { name: "觉味燃面", desc: "粗犷豪放，便宜过瘾", dishes: "肝腰合炒、李庄白肉、燃面、冰粉", reason: "出品非常粗犷豪放，没法跟精品川菜比，但就是下饭、过瘾，还便宜。李庄白肉汆烫得尤其细嫩。" },
+          { name: "川渝豆花饭", addr: "黄陂南路838弄环宇荟L128商铺", desc: "松江，每天现做豆花", dishes: "豆花、蹄花汤", reason: "豆花每天现做，夹起来颤颤巍巍，在特制蘸水里一滚，吸满辣椒、香菜风味；蹄花汤豌豆煮得粉糯绵密。" },
+          { name: "石头铺子重庆经典小吃", desc: "梅陇市场，重庆特色小吃", dishes: "烤苕皮、泡泡豆干、小火锅", reason: "烤苕皮里还包了五花肉、洋葱碎和自制泡萝卜；还有上海仅此一家的小火锅，有极具穿透力的牛油香。" },
+          { name: "炊小川", desc: "最还原川渝的内江牛肉面", dishes: "内江牛肉面", reason: "面是定制扁细碱面，软嫩不烂；牛骨汤每日熬制，糊辣椒香料全是老家发来，很浓墨重彩的香辣味道。" },
+        ]
+      },
+      {
+        sub: "江西菜",
+        items: [
+          { name: "赣江村", addr: "浦东大道279号", desc: "浦东，江西人认证地道", dishes: "酒糟鱼、炖鸡爪、井冈山豆皮", reason: "菜辣但又各有不同，酒糟鱼有酒酿汁入味，炖鸡爪有梅干菜提鲜；还有很多隐藏江西菜。人均不贵，适合解馋。" },
+          { name: "江西风味土菜馆", desc: "上饶人开的饶帮菜", dishes: "梅干菜鸡爪、生炒大肠、珍珠石斑鱼", reason: "很擅长突出鲜味，能打破很多人对江西菜只有咸和辣的偏见。很多小众山野河鲜在上海难见。" },
+          { name: "江西客家传统小炒", desc: "赣州人开，赣南爆炒", dishes: "余干辣椒爆炒系列", reason: "用江西农家余干辣椒，皮薄肉脆，辣味直冲脑门，后劲十足。猛火快攻，连芹菜都吸满辣汁。" },
+          { name: "洪都水煮", desc: "南昌街头小吃", dishes: "水煮各类食材、卤菜、炸串", reason: "像南昌人的关东煮，食材会一直浸煮在汤底里，越煮越入味。汤底初入口蛮清鲜，咀嚼后辣意慢慢浮现。" },
+        ]
+      },
+      {
+        sub: "湘菜",
+        items: [
+          { name: "芥菜园", desc: "日常最爱，道道入味", dishes: "辣椒炒肉、小炒黄牛肉、紫苏牛蛙、辣猪蹄", reason: "不会过油过辣，不会千篇一律的味型，该用贡椒不会拿小米辣糊弄，菜式虽多道道都入味，出品稳定。" },
+          { name: "湘椒", addr: "闵行区吴中路618号", desc: "洋气湘菜，出品精致", dishes: "捞汁黄喉/腰花、时令菌子", reason: "整体出品更精致，细节上有更多小巧思。比如捞汁黄喉或腰花，会放大量木姜子油；夏季从云南采购菌子做特别菜单。" },
+          { name: "谭姐湘菜馆", addr: "浦东大道1028号", desc: "浦东社区十几年，人均七八十", dishes: "荷包蛋炒肉、卜豆角炒肉、紫苏口味虾", reason: "便宜、下饭、地道。菜都挺重口，不过里面有很多巧思：酸咸鲜，香腊辣，味型丰富各有不同。" },
+          { name: "芷江饭店", desc: "浦东联洋店，小炒过硬", dishes: "樟树港辣椒、芷江血鸭", reason: "樟树港辣椒是上海顶尖水平。芷江血鸭汤汁浓醇中又有植物清香，必须拌饭才是完美！" },
+          { name: "湘润土菜馆", desc: "老板益阳人，会吃鱼", dishes: "鱼籽鱼泡锅", reason: "整块的鲫鱼籽，一大口咬下的横截面，甚至有蛋黄的扎实感。煮到后面碎在汤里，一勺连汤带籽舀起拌饭……欲仙欲死。" },
+          { name: "柒货·土菜供销社", desc: "丰庄附近，一整个天花板的腊货", dishes: "腊肥肠、腊鸭、腊鱼", reason: "腊货全是定制的，除了常见的腊肠、腊排骨，还有腊大肠、腊猪脸；土鸡蛋、土鳝鱼等乡土食材也比普通湘菜馆好很多。" },
+          { name: "湘御", desc: "店虽小，食材从湘潭运来", dishes: "小炒肉、牛蛙、白薯炒肉、杀猪菜", reason: "很多食材从湘潭运来，米粉用的扁粉也是托人从太仓做了每天运到上海。白薯炒肉、杀猪菜是其他湘菜馆难得一见的。" },
+          { name: "亲亲米粉", desc: "编辑部推荐了一百次", dishes: "米粉" },
+        ]
+      },
+      {
+        sub: "湖北菜",
+        items: [
+          { name: "菁菁有味", desc: "恩施特色菜，够土够香", dishes: "肉末合渣、鮓广椒系列、腊猪蹄", reason: "肉末合渣可能是上海独一份，是保留了豆渣的豆浆搭配红油肉末；用玉米和辣椒发酵的鮓广椒，炒土豆肥肠腊肉都好吃。" },
+        ]
+      },
+      {
+        sub: "云南菜",
+        items: [
+          { name: "泓0871臻选云南菜", desc: "食材最丰富小众，精致感", dishes: "诺邓火腿配乳扇、草芽、棕榈芯", reason: "能把云南各地最宝藏小众食材一网打尽——草芽、棕榈芯、树番茄、香橼、树花树皮等，也把云南菜做出了精致感。" },
+          { name: "刘和园", desc: "平价最常回访", dishes: "文山酸汤鸡、豆浆鸡、过桥米线", reason: "宣化路老店开了十几年，淮海路又开了新店。文山酸汤鸡和豆浆鸡算是上海独家，蘸水放了腐乳、木姜子等一大波香料。" },
+          { name: "边陲傣家", desc: "芒市菜，全来自德宏芒市", dishes: "炸猪皮、香茅排骨、撒撇、包烧", reason: "从厨师到食材全来自德宏芒市，连云南薄荷、辣椒、缅芫荽都一定要用当地的，只为那一口难以替代的复杂香气。" },
+          { name: "傣着园", desc: "金山，上海最出彩的傣族烧烤", dishes: "各种部位烧烤、马蹄根、芭蕉花", reason: "全部手工穿串，精细度堪比烧鸟；调味重复合香辛料好几种辣椒面+五香+草果+花椒，还要刷秘制酱油，非常入味！" },
+          { name: "跳河大排档", desc: "育婴堂路117号，用香高手", dishes: "牛蛙、鳝鱼、腰花小炒、粥底火锅", reason: "厨师是用香高手，香茅、缅芫荽、香柳等滇式香料信手拈来；重油重辣的小炒，出品都是鲜活灵动。" },
+          { name: "豆濮园", desc: "云南地方小吃", dishes: "酸甜凉拌米线", reason: "酸味比很多云南小吃店正，用到灵魂调料——云南澄江的梨醋，由梨子发酵的果醋，增添非常明亮的果酸。" },
+          { name: "小顾烧洋芋", desc: "曲靖大洋芋，近20罐小料自助", dishes: "烧洋芋", reason: "用老板云南老家的曲靖大洋芋，口感比平常超市的更粉糯，近20罐小料任君自助，有很浓郁的复合香气。" },
+          { name: "滇小伙", desc: "云南小吃", dishes: "百香果烧肉米线", reason: "用酸甜多汁的百香果搭配火烧后捣碎的番茄和线椒，鲜辣清香，还有一点撩人的炙烤气息。" },
+        ]
+      },
+      {
+        sub: "广西菜",
+        items: [
+          { name: "桂林板路", desc: "浦东，好吃的广西菜", dishes: "招牌卤粉、干锅鹌鹑、蓑衣蛋、大肘子", reason: "招牌卤粉的脆香肥锅烧、酸辣爽脆酸笋和灵魂卤汁，全上海都没得替代。蓑衣蛋炸到外酥里嫩，戳开就流心。" },
+          { name: "源禾清小馆", addr: "仙霞路333号东方维京大厦1楼102室", desc: "市区，桂林干锅+小炒", dishes: "啤酒鱼、啤酒鸭干锅", reason: "啤酒鱼不加水，只加桂林阳朔啤酒，每寸肉都有啤酒带来的回甜。啤酒鸭干锅更清淡的咸鲜，鸭子能同时做到嫩且有鸭鲜。" },
+          { name: "嘢间·广西菜", desc: "静安区猛火热灶，非常local", dishes: "紫苏鸭脚煲、柠檬鸭", reason: "紫苏鸭脚煲是目前上海吃到最好的，炸过的鸭脚每处都起了虎皮；柠檬鸭正宗广西博白白切做法，多重酸爽层层叠加。" },
+        ]
+      }
+    ]
+  },
+  {
+    category: "03 花样繁多的江浙沪皖",
+    subs: [
+      {
+        sub: "浙江",
+        items: [
+          { name: "荣季95", desc: "新荣记副线，台州菜", dishes: "台州扁食、食饼筒、燕皮馄饨老鸭汤", reason: "碳水出品让人吃完念念不忘、大呼过瘾。不过海鲜性价比不高，出品和新荣记没法比。" },
+          { name: "绍兴名菜馆", desc: "温和老道的绍兴菜", dishes: "糟鸡、醉虾、腊鸭、时令河鲜", reason: "店里就有卖花雕，前菜全是绍兴老家带过来的，非常鲜美好嗦；各色时令河鲜调味花了心思，让人每次吃完心情很好。" },
+          { name: "温州海鲜黄牛馆", desc: "开了十几年，开渔季快乐老家", dishes: "梭子蟹、红心贝、海瓜子、醋拌虾", reason: "地道温州风格，葱姜炒、葱油，吃一个清淡鲜美，食材新鲜选择多价格实惠。" },
+          { name: "温州牛肉馆", desc: "镇坪路，牛肉锅仔", dishes: "牛肉锅、牛杂锅(128元)", reason: "汤底牛骨高汤，自带咸鲜醇厚感。宝藏之处在于部位齐全，每个部位口感都很到位。建议点微辣更有味。" },
+          { name: "清江佬海鲜面", desc: "温州海鲜汤面+私房土菜", dishes: "鱼籽鱼泡、炒鱼肚、芹菜炒鳗干", reason: "鱼籽鱼泡不会煮碎，完整还带胶质，是胆固醇超标的快乐；炒鱼肚毫无腥气带着洋葱和青椒的微甜。" },
+          { name: "你说了算牛味馆", addr: "普陀区华池路84号", desc: "做牛肉生意出身", dishes: "各种牛肉做法、烤牛舌", reason: "本身做牛肉生意，食材品质很好，菜单丰富全面，有清汤锅、顺德牛肉、咖喱牛肉、四川炒巴肉等。和牛肉沾边的菜都不出错！" },
+          { name: "老村庄野鱼馆", desc: "衢州菜，鲜辣重口", dishes: "霸王鱼勾、泥鳅、卤豆腐、鸭头", reason: "强项是河鲜，挺多都是上海不常见的品种。霸王鱼勾用新鲜青红椒红烧，丝丝入味，鲜辣上头；泥鳅鲜嫩如绢豆腐一抿就化。" },
+        ]
+      },
+      {
+        sub: "江苏",
+        items: [
+          { name: "淮扬韵·淮阳味道", desc: "淮安驻沪办宴请专用", dishes: "平桥豆腐羹(12元)、狮子头、淮安软兜", reason: "12元的平桥豆腐羹刀工绝妙；狮子头里马蹄给得足，鲜甜清脆；淮安软兜功底扎实，咸鲜辛香。" },
+          { name: "镇江锅盖面", desc: "上海最正宗的一碗", dishes: "蝴蝶片浇头锅盖面", reason: "老板镇江人，专门从老家定制小刀面每日运来。红汤底醇而清透，蝴蝶片脆生生颤巍巍，入口特别嫩。" },
+        ]
+      },
+      {
+        sub: "安徽",
+        items: [
+          { name: "璞徽", desc: "高端徽菜最成体系，推荐正大广场店", dishes: "李鸿章杂烩、天柱山辣椒、皖江鲴鱼", reason: "大菜硬菜做得地道，也能吃到安徽各地好食材，很长见识。推荐正大广场店，人少风景佳。" },
+          { name: "南陵人家", desc: "平价，开了十几年", dishes: "臭鳜鱼、干豆角炖五花肉、雪菜炒大肠", reason: "臭鳜鱼发酵咸鲜和蒜瓣肉的弹嫩口感都达标；干豆角炖五花肉山野气息格外浓郁。人均不过百能吃得很舒服。" },
+        ]
+      },
+      {
+        sub: "本帮菜",
+        items: [
+          { name: "席家花园", addr: "襄阳北路52号（近长乐路）", desc: "老洋房，精品本帮+海派融合", dishes: "苔条黄鱼、太子青豆泥、香橙排骨", reason: "老洋房里开本帮菜的早期代表，融合了海派西餐、浙菜、淮扬菜做法，好吃也不会太烧钱，很适合带朋友来吃。" },
+          { name: "豪生酒家", desc: "开了二十多年，米其林", dishes: "响油鳝丝、八宝辣酱、八宝鸭", reason: "按人均配菜，看似家常，功力挺深厚。响油鳝丝炒得清淡不上芡，但滑嫩清甜；八宝辣酱甜、咸、辣、鲜汇聚一堂。" },
+          { name: "珊岛", desc: "崇明菜馆，人均80就吃很好", dishes: "红烧肉(崇明沙乌头猪)、糟烧鱼", reason: "每种食材几乎都有特别供应渠道，买不到好的宁可自己花时间做。红烧肉指定用崇明沙乌头猪，甜入口咸收口。" },
+          { name: "半盆菜酒家", desc: "老底子本帮小馆，开到凌晨三点", dishes: "多数菜可点半份", reason: "很有在家里吃饭的感觉。很多菜都能点半份，开到凌晨三点，都还有爷叔提酒来吃！" },
+          { name: "玮丰酒家", addr: "雁荡路99号103（南昌路口）", desc: "南昌路几十年，本帮+宁波海鲜", dishes: "石浦黄鱼、鲳鱼、河虾炒黄瓜", reason: "食材硬核、做法讲究、价格不贵，只有附近老上海人才知道。最值得吃的是各种石浦海鲜，搭配也有自己风格。" },
+          { name: "157食坊", desc: "长宁国际，创新本帮", dishes: "熏鱼、糖醋小排、鳝鱼饭", reason: "精致点的创新本帮味道，传统菜做得讲究，创新的菜也不踩雷。人多可以来一锅鳝鱼饭，甜丝丝香喷喷。" },
+          { name: "菘竹香", desc: "创意面馆，略带云贵风", dishes: "全家福牛肉面(300g肉料)", reason: "全部出品都很真材实料。汤头每天用60斤牛骨以及拼配香料和药材熬制；浇头包括牛肉、牛杂、牛排骨约300g，铺得满满当当。" },
+        ]
+      }
+    ]
+  },
+  {
+    category: "04 大口吃肉的北方",
+    subs: [
+      {
+        sub: "胶东海鲜",
+        items: [
+          { name: "胶东渔村", desc: "浦东，烟台直送，人均100左右", dishes: "爆炒扇贝肉、温拌八爪鱼、炸海蛎", reason: "海鲜从烟台直送，除了鸟贝、海肠，还有上海难得一见的海葵、深海鱼肚。人均100元左右就能吃满足。" },
+          { name: "青岛海鲜", desc: "虹桥，擅长炒菜", dishes: "爆炒扇贝丁、大白菜炒虾、杂鱼贴饼", reason: "爆炒扇贝丁用洋葱和青椒爆炒香气逼人；胶东白菜脆嫩多汁且非常甜；杂鱼贴饼用了三种杂鱼，更多维的鲜美。" },
+        ]
+      },
+      {
+        sub: "东北烧烤",
+        items: [
+          { name: "二雷吉林烧烤", addr: "紫藤路180号", desc: "吉林风格，受朝鲜影响", dishes: "肥瘦、大筋皮、心管、开花肠、冷面", reason: "受了朝鲜风格影响，但也有东北烧烤的豪迈与张扬。肥瘦、大筋皮、心管、开花肠、冷面，熟度和调味都优秀。" },
+          { name: "老胖吉林小串烧烤", desc: "部位最齐全", dishes: "肥瘦、酱油筋、雀香肉、干巴肉", reason: "胜在部位最齐全：肥瘦、大筋皮、酱油筋、生筋、雀香肉、干巴肉、胸口……" },
+          { name: "胜彪烧烤店", desc: "延边style，蘸料正宗", dishes: "肉串、黄蚬子、棒鱼明太鱼", reason: "地道延边style：部位齐全、蘸料正宗、火候精准、食材新鲜。黄蚬子是目前在上海吃过最肥最大最弹最甜的。" },
+          { name: "小木屋米酒吧", addr: "紫藤路180号", desc: "延边特色居酒屋", dishes: "延边米酒、辣炒海灵菇、心管锅巴", reason: "延边特色居酒屋，米酒口感温和，辣炒海灵菇、心管锅巴、鸡爪年糕都是非常local的下酒菜。" },
+        ]
+      },
+      {
+        sub: "河南/山西/青甘陕",
+        items: [
+          { name: "八仙黑驴肉馆", addr: "南昌路274号", desc: "驴肉从东阿运输", dishes: "酱香驴肉(每天下午4点出锅)", reason: "驴肉从东阿运输过来！招牌酱香驴肉每天下午四点左右新鲜出锅，刚出炉热乎的最香，肉质细腻，肉香独特。" },
+          { name: "潞安酒家", desc: "可能上海最全能山西菜，20年", dishes: "刀削面、饸饹面、炒饼丝", reason: "潞安集团驻沪办，厨房班子全是山西师傅。面食第一个正宗，有些小众款上海甚至只有他家能吃到。特色炒菜也不错。" },
+          { name: "山西面匠老张", desc: "塘桥，火爆异常", dishes: "手擀现削刀削面(8-10种卤子)", reason: "工作日中午经常排队，面是师傅自己手擀的，现点现削，非常筋道；桌上的宁化府醋和油泼辣子都格外地道。" },
+          { name: "金强牛肉面", desc: "上海兰州牛肉面三巨头之一", dishes: "荞麦棱(隐藏款)", reason: "隐藏款荞麦棱，爽滑劲道棱角分明，入口微硬口感扎实，咀嚼起来又砰砰弹起来，再加上油辣子和糖醋的酸甜，面张力十足。" },
+          { name: "西安建宏·泡馍馆", desc: "正宗羊肉泡馍", dishes: "羊骨羊肉汤、烙馍", reason: "自己熬制的羊骨羊肉汤，浓到表面凝着一层油膜，鲜而醇；馍也是每天新鲜炕的烙馍，掰的时候还能闻到麦香。" },
+        ]
+      },
+      {
+        sub: "涮羊肉（人民广场东南角）",
+        items: [
+          { name: "洪长兴", desc: "百年老字号", dishes: "涮羊肉" },
+          { name: "月圆火锅", desc: "开了20多年", dishes: "涮羊肉" },
+          { name: "老门框", desc: "从北京运来", dishes: "涮羊肉" },
+          { name: "萬曉隆", desc: "8号桥附近", dishes: "涮羊肉" },
+          { name: "双叶居", desc: "报业大厦/电视台人的选择", dishes: "涮羊肉" },
+          { name: "南门涮肉", desc: "黄浦江对岸", dishes: "涮羊肉" },
+        ]
+      }
+    ]
+  },
+  {
+    category: "05 全国最丰富的外国菜",
+    subs: [
+      {
+        sub: "日韩泰料",
+        items: [
+          { name: "陵水酒家", desc: "韩国街", dishes: "土豆脊骨锅、炒菜" },
+          { name: "怡吧都", desc: "韩国街", dishes: "排骨锅、铁板八爪鱼" },
+          { name: "豆腐村", desc: "韩国街，手工豆腐", dishes: "豆浆面、豆腐火锅" },
+          { name: "晋州牛尾汤", desc: "韩国街", dishes: "炒米肠、芝士辣牛排" },
+          { name: "渔村", desc: "韩国街泡菜汤top3", dishes: "泡菜汤" },
+          { name: "山川爱烤鳗鱼", desc: "韩国街", dishes: "烤鳗鱼" },
+          { name: "blend spicery", desc: "南洋创意小餐馆，马来店主", dishes: "麻婆肉酱豆腐泥、咖喱鸡腿饭", reason: "马来店主温柔亲切，菜品调味有不少小心思。麻婆肉酱豆腐泥口感与打发奶油一样绵密；咖喱鸡腿饭每日现打香料炖煮。" },
+          { name: "泰式船面", desc: "浓郁鲜香又复杂", dishes: "泰式船面", reason: "吃起来又鲜香又复杂，时而醇厚时而清新的风格，感觉每一口都有变化！" },
+        ]
+      },
+      {
+        sub: "轻食汉堡三明治",
+        items: [
+          { name: "六十六汉堡", desc: "连锁店价格，Fine Dining的心", dishes: "澳洲和牛汉堡", reason: "布里欧修面包胚上色漂亮蓬松；肉饼用澳洲和牛做的，能吃到牛肉分明的颗粒感；酱汁融入了红味噌烤蒜蛋黄酱等巧思。" },
+          { name: "SUB Standard", addr: "静安区愚园路546号10幢102室附近", desc: "静安寺，主厨fine dining出身", dishes: "三明治、迷迭香佛卡夏", reason: "老板兼主厨是fine dining出身，曾在东方文华酒店、法国三星餐厅任职。迷迭香海盐蒜香佛卡夏外酥内绵，比好些面包店的都好吃。" },
+          { name: "505 cafe", desc: "高端食材进口商旗下", dishes: "热三明治+烟熏奶酪芥末酱", reason: "选择搭配灵活，出品对得起定位。面包胚是La Coca面包，外壳酥脆喷香，内里柔韧弹糯。" },
+        ]
+      },
+      {
+        sub: "意面披萨/小酒馆",
+        items: [
+          { name: "SENSO", desc: "老牌意大利餐厅", dishes: "手工意面卷Rosette", reason: "开了很多年，有很多更小众的意大利面品类。手工意面卷Rosette很少有餐厅在做，入口面香和奶酪的澎湃奶香席卷味蕾。" },
+          { name: "ZUP", desc: "薄脆披萨，美式家常", dishes: "各种披萨", reason: "松弛感十足，带点小聪明跟小幽默的美式家常饭，酱料黄油加到让你干脆忘记卡路里怎么写。" },
+          { name: "Nuits", addr: "铜仁路68号", desc: "人均500，基本功扎实", dishes: "法式肉派、味噌清酒腌三文鱼", reason: "法式肉派（pâté en croûte）是教科书般的出品；很多经典菜式也有原创性，比如三文鱼炙烤前用味噌、清酒腌渍获得更浓郁风味。" },
+          { name: "álea", desc: "法餐+浙江风味，主厨出自泰安门", dishes: "中法融合创意菜", reason: "拥有扎实法餐底子（主厨都在三星泰安门工作过），同时加入各种浙江风味元素，能吃出主厨见识与个性。" },
+          { name: "酒鱻酒场", desc: "日式小酒馆，主打渔获酒肴", dishes: "熟成海鲜、炭火海鲜烤串", reason: "菜式多到让人眼花缭乱，做法横跨中日西。熟成海鲜是精髓；炭火海鲜烤串胜在原料新鲜、火候不错。" },
+          { name: "西北菜壮壮", desc: "北京开到上海，羊肉菜出色", dishes: "风干山羯羊肉、手扒肉、烤羊尾巴", reason: "大部分羊肉用的是内蒙二狼山有机四年龄白绒山羊（保护种源的珍稀品种），能感受到澎湃浓郁的肉香和丰腴脂肪的温柔奶香。" },
+        ]
+      },
+      {
+        sub: "Fine Dining",
+        items: [
+          { name: "Le Comptoir de Pierre Gagnaire", desc: "法国名厨中国首家，人均1500+", dishes: "传统法式精细料理", reason: "食材豪华，更注重原产地，有更强大的供应链能力去选用稀有食材；传统菜式处理得很精细，颇具高级餐厅功底。" },
+          { name: "fabula", addr: "静安区威海路720号", desc: "今年最惊喜fine dining新秀", dishes: "甬粤料理+中国本土食材", reason: "两位主厨分别来自象山与佛山，菜单上有很多甬粤料理影子，中国本土食材占比不小，是更贴合中国口味与审美的精致西餐。" },
+          { name: "泰安门", desc: "米其林三星独苗", dishes: "天马行空的创意搭配", reason: "菜好吃是基础，还能感受到主厨天马行空的创意。菜品复杂度高，搭配充满惊喜，处处彰显主厨强大的食材储备知识和烹饪技巧。" },
+        ]
+      }
+    ]
+  }
+];
+
+// === 收藏功能 ===
+let favorites = JSON.parse(localStorage.getItem('sh_food_favs') || '[]');
+
+function saveFavorites() {
+  localStorage.setItem('sh_food_favs', JSON.stringify(favorites));
+}
+
+function isFaved(name) {
+  return favorites.includes(name);
+}
+
+function toggleFav(name) {
+  if (isFaved(name)) {
+    favorites = favorites.filter(n => n !== name);
+    showToast(`已取消收藏: ${name}`);
+  } else {
+    favorites.push(name);
+    showToast(`已收藏: ${name}`);
+  }
+  saveFavorites();
+  render(currentFilter);
+}
+
+// 根据名字找到完整的 item 数据
+function findItem(name) {
+  for (const cat of data) {
+    for (const sub of cat.subs) {
+      for (const item of sub.items) {
+        if (item.name === name) return { item, catName: cat.category, subName: sub.sub };
+      }
+    }
+  }
+  return null;
+}
+
+// 生成一张餐厅卡片的 HTML
+function renderCard(item, extraClass = '') {
+  const nameEsc = item.name.replace(/'/g, "\\'");
+  const faved = isFaved(item.name);
+  return `
+    <div class="restaurant-card ${extraClass}">
+      <div class="card-main">
+        <div class="restaurant-name" onclick="copyName('${nameEsc}')">${item.name}</div>
+        ${item.addr ? `<div class="restaurant-addr">${item.addr}</div>` : ''}
+        <div class="restaurant-desc">${item.desc}</div>
+        <div class="restaurant-dishes"><span>推荐：</span>${item.dishes}</div>
+        ${item.reason ? `<div class="restaurant-reason">${item.reason}</div>` : ''}
+      </div>
+      <div class="btn-group">
+        <button class="copy-btn" onclick="copyName('${nameEsc}', this)">复制名称</button>
+        <button class="fav-btn ${faved ? 'faved' : ''}" onclick="toggleFav('${nameEsc}')">${faved ? '★ 已收藏' : '☆ 收藏'}</button>
+      </div>
+    </div>`;
+}
+
+// === 渲染 ===
+let currentFilter = '';
+
+function render(filter = '') {
+  currentFilter = filter;
+  const favContainer = document.getElementById('favorites');
+  const container = document.getElementById('content');
+  const lf = filter.toLowerCase();
+
+  // 渲染收藏区
+  let favHtml = '';
+  const favItems = favorites.map(name => findItem(name)).filter(Boolean);
+
+  if (favItems.length > 0) {
+    const filteredFavs = favItems.filter(({ item, catName, subName }) => {
+      if (!filter) return true;
+      return [item.name, item.desc, item.dishes, item.addr || '', item.reason || '', catName, subName]
+        .join(' ').toLowerCase().includes(lf);
+    });
+
+    favHtml = `<div class="fav-section">★ 我的收藏 <span class="fav-count">${filteredFavs.length} 家</span></div>`;
+    if (filteredFavs.length > 0) {
+      filteredFavs.forEach(({ item }) => {
+        favHtml += renderCard(item, 'fav-card');
+      });
+    } else {
+      favHtml += `<div class="fav-empty">没有匹配的收藏</div>`;
+    }
+  }
+  favContainer.innerHTML = favHtml;
+
+  // 渲染主列表
+  let html = '';
+  data.forEach(cat => {
+    let catHtml = '';
+    let catHasMatch = false;
+
+    cat.subs.forEach(sub => {
+      let subHtml = '';
+      let subHasMatch = false;
+
+      sub.items.forEach(item => {
+        const searchText = [item.name, item.desc, item.dishes, item.addr || '', item.reason || '', cat.category, sub.sub].join(' ').toLowerCase();
+        const match = !filter || searchText.includes(lf);
+
+        if (match) {
+          subHasMatch = true;
+          subHtml += renderCard(item);
+        }
+      });
+
+      if (subHasMatch) {
+        catHasMatch = true;
+        catHtml += `<div class="subcategory">${sub.sub}</div>${subHtml}`;
+      }
+    });
+
+    if (catHasMatch) {
+      html += `<div class="category">${cat.category}</div>${catHtml}`;
+    }
+  });
+
+  container.innerHTML = html;
+}
+
+function copyName(name, btn) {
+  navigator.clipboard.writeText(name).then(() => {
+    showToast(`已复制: ${name}`);
+    if (btn) {
+      btn.textContent = '已复制 ✓';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '复制名称';
+        btn.classList.remove('copied');
+      }, 1500);
+    }
+  });
+}
+
+function copyAllNames() {
+  const names = [];
+  data.forEach(cat => cat.subs.forEach(sub => sub.items.forEach(item => names.push(item.name))));
+  navigator.clipboard.writeText(names.join('\n')).then(() => {
+    showToast(`已复制全部 ${names.length} 家餐厅名`);
+  });
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 1500);
+}
+
+function filterRestaurants(value) {
+  render(value);
+}
+
+render();
+</script>
+</body>
+</html>

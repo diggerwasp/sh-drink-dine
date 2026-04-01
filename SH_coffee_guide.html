@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上海咖啡指南 - 2025年度榜单50家</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f5f5f5; color: #333; line-height: 1.6;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 {
+            text-align: center; font-size: 24px; margin: 20px 0 5px;
+            background: linear-gradient(135deg, #6f4e37, #c8a27a);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .subtitle { text-align: center; color: #888; font-size: 13px; margin-bottom: 25px; }
+        .category {
+            background: #6f4e37; color: white; padding: 10px 20px;
+            border-radius: 8px 8px 0 0; font-size: 16px; font-weight: bold;
+            margin-top: 25px;
+        }
+        .coffee-card {
+            background: white; padding: 14px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .coffee-card:last-child { border-radius: 0 0 8px 8px; }
+        .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .card-main { flex: 1; }
+        .coffee-rank {
+            display: inline-block; background: #c8a27a; color: white;
+            width: 24px; height: 24px; border-radius: 50%; text-align: center;
+            font-size: 12px; line-height: 24px; margin-right: 6px; flex-shrink: 0;
+        }
+        .coffee-name {
+            font-size: 16px; font-weight: bold; color: #6f4e37;
+            cursor: pointer; display: inline;
+        }
+        .coffee-name:hover { text-decoration: underline; }
+        .coffee-tagline { font-size: 13px; color: #999; margin-top: 2px; font-style: italic; }
+        .coffee-desc {
+            font-size: 13px; color: #555; margin-top: 6px;
+            background: #fdf6ee; padding: 8px 10px; border-radius: 4px;
+            border-left: 3px solid #c8a27a; line-height: 1.6;
+        }
+        .coffee-addr { font-size: 12px; color: #888; margin-top: 4px; }
+        .coffee-addr::before { content: "\ud83d\udccd "; }
+        .copy-btn {
+            background: #6f4e37; color: white; border: none;
+            padding: 6px 14px; border-radius: 6px; cursor: pointer;
+            font-size: 12px; white-space: nowrap; flex-shrink: 0;
+            transition: all 0.2s; margin-top: 2px;
+        }
+        .copy-btn:hover { background: #5a3d2b; }
+        .copy-btn.copied { background: #27ae60; }
+        .toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.8); color: white; padding: 10px 24px;
+            border-radius: 8px; font-size: 14px; display: none; z-index: 999;
+        }
+        .stats {
+            text-align: center; color: #888; font-size: 12px;
+            margin: 20px 0; padding-top: 10px; border-top: 1px solid #eee;
+        }
+        .search-box {
+            width: 100%; padding: 10px 16px; border: 2px solid #ddd;
+            border-radius: 8px; font-size: 15px; margin-bottom: 15px;
+            outline: none;
+        }
+        .search-box:focus { border-color: #6f4e37; }
+        .copy-all-btn {
+            display: block; width: 100%; padding: 12px;
+            background: #2c3e50; color: white; border: none;
+            border-radius: 8px; font-size: 15px; cursor: pointer;
+            margin-bottom: 15px;
+        }
+        .copy-all-btn:hover { background: #1a252f; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>上海咖啡指南</h1>
+        <p class="subtitle">上海有9000家咖啡馆，这是我们最爱的50家 | 2025年度榜单</p>
+
+        <input type="text" class="search-box" placeholder="搜索咖啡店名、地址或关键词..." oninput="filterShops(this.value)">
+        <button class="copy-all-btn" onclick="copyAllNames()">复制全部咖啡店名（方便批量搜索）</button>
+
+        <div id="toast" class="toast"></div>
+        <div id="content"></div>
+        <p class="stats">共收录 50 家咖啡店 | 点击店名或复制按钮即可复制到剪贴板</p>
+    </div>
+
+<script>
+const data = [
+  {
+    category: "\u2615 2025年度TOP 20咖啡馆",
+    items: [
+      {
+        rank: 1,
+        name: "Haw Side Coffee",
+        tagline: "有审美懂呈现的咖啡绿洲",
+        addr: "徐汇区中山南二路2031号-4",
+        desc: "2025年度第一名。明亮舒适的空间被绿植与高架隔绝开来。店主有清晰的审美体系，专注浅烘与超浅烘，追求以轻盈的口感传达产地风味。会根据豆子调整意式与奶的搭配（不合适的豆子会直接跳过奶咖）。手冲选择丰富，全球采购（成都PUMAN、香港Craft等），偶尔提供AeroPress。每款豆子配有定制彩色信息卡。"
+      },
+      {
+        rank: 2,
+        name: "D.ORINO COFFEE",
+        tagline: "不只是澳白'天花板'而已",
+        addr: "静安区康定路833号",
+        desc: "上海排队最长、讨论最多的咖啡馆之一。自烘焙，意式菜单含常规拼配+2-3款SOE，每两天更新。招牌澳白——双奶调配、细腻奶泡、保留咖啡个性。手冲在高出杯量下依然出色。冷萃同样惊艳，果香拼配突出。前电影人店主把咖啡馆当作自己的'片场'。"
+      },
+      {
+        rank: 3,
+        name: "井字棋 Tic-Tac-Toe Coffee",
+        tagline: "愿意跨越市区去喝的实力派",
+        addr: "松江区谷阳北路138-1号底层",
+        desc: "店主有6年澳洲咖啡行业经验。升级了变压意式机，改善浅烘萃取。提供奶咖组合展示不同融合技巧。自烘豆性价比高。工作日早上6:30开门。温暖的社区氛围。"
+      },
+      {
+        rank: 4,
+        name: "有容乃大 LuckyDraw",
+        tagline: "让有趣的好咖啡成为日常",
+        addr: "黄浦区思南路27号 / 静安区北京西路1622号",
+        desc: "即将迎来10周年，自榜单创立以来年年上榜。国内顶级烘焙品牌，豆单极其丰富。配备4台意式机（Black Eagle、SLAYER、Kees Spiritello拉杆机等）。价格亲民——常规拼配美式18元，时令款25元。巴拿马翡翠庄园绿标水洗瑰夏手冲仅55元。"
+      },
+      {
+        rank: 5,
+        name: "Radar Coffee",
+        tagline: "持续精进的低调咖啡匠人",
+        addr: "黄浦区思南路27号",
+        desc: "曾两度登顶榜首，始终保持前五。从外购豆转为全面自烘焙。手冲必喝——出色的强度、随温度变化的丰富层次、优秀的口感。美式出品常常超越其他店更贵的手冲。店面虽小，咖啡世界极大。店主纯粹热爱咖啡。"
+      },
+      {
+        rank: 6,
+        name: "aftertaste Coffee",
+        tagline: "先锋咖啡概念体验馆",
+        addr: "浦东新区江泳路86号W3-102单元",
+        desc: "冠军级咖啡馆。上海最豪华的豆单，与巴黎品牌TANAT合作（2024欧洲最佳独立咖啡馆、2025全球第7）。店主是国内最大的精品生豆商之一。配备法国进口-40°C实验室冻柜存放熟豆。左吧台：Flair 58手压意式；右吧台：前沿设备手冲。配有香气卡和仪式感体验。"
+      },
+      {
+        rank: 7,
+        name: "O.P.S. CAFE & 3½ 三又二分之一",
+        tagline: "创意特调的引领者与开拓者",
+        addr: "徐汇区太原路177弄1号 / 太原路305弄1号",
+        desc: "2017年开业，现已成为知名咖啡地标。O.P.S.有趣亲民，一年四季更换菜单；3½更精致实验性，采用鸡尾酒技法（发酵、洗奶、澄清）。两位创始人均为比赛级咖啡师和WBC感官评委。善用中国本土食材如橄榄核、百合、山苍子等。"
+      },
+      {
+        rank: 8,
+        name: "禧兴 Liveliness coffee shop",
+        tagline: "把肯尼亚做到极致",
+        addr: "黄浦区重庆南路12号乙",
+        desc: "店主是极致细节控，意式专用肯尼亚豆。今年新增深烘肯尼亚选项。手冲选择扩展至经典的埃塞俄比亚、肯尼亚、也门、云南产区。深烘采用法兰绒滤泡。体现了将一件事做到极致的匠人精神。"
+      },
+      {
+        rank: 9,
+        name: "Goat is Dancing cafe",
+        tagline: "不简单的温暖社区咖啡馆",
+        addr: "徐汇区广元路194号",
+        desc: "像日剧里走出来的古怪咖啡馆。一人运营，一台经典La Marzocco。全部使用埃塞俄比亚经典产区SOE，焦糖化烘焙风格，甜感扎实。设备简单但出品卓越。手绘菜单、轻松社区氛围，对新客友好。偶尔还能撸狗。"
+      },
+      {
+        rank: 10,
+        name: "悉达多咖啡工作室",
+        tagline: "居民空间里的阴翳咖啡美学",
+        addr: "徐汇区建国西路395弄397楼302",
+        desc: "仪式感十足的日式手冲。店主擅长手网烘焙（明火上手动翻炒）并新增热风烘焙机。豆单从浅烘到极深烘全覆盖。每袋豆子附手写信息和定制印章。对萃取细节极度讲究。以赫尔曼·黑塞小说命名。装饰有书法和作家黑白照片。"
+      },
+      {
+        rank: 11,
+        name: "秋裤 Chillcoooool espresso lab",
+        tagline: "专注意式的咖啡实验室",
+        addr: "黄浦区巨鹿路298号",
+        desc: "去年的黑马。店主在澳洲竞技意式圈深耕5年。纯做意式，却提供10+款豆子选择（日常拼配+精品SOE）。一台手动变压机搞定全部多样化菜单。主要合作国内品牌rume和悉尼Stitch。天花板极高——贡献了去年最佳SOE意式。"
+      },
+      {
+        rank: 12,
+        name: "浅行深作",
+        tagline: "电影中的日式家庭咖啡屋",
+        addr: "徐汇区太原路315-2号",
+        desc: "自烘焙，法兰绒手冲，自制焦糖布丁和蛋糕卷。专注中深烘，在上海颇为稀有。豆子以电影/书名命名（'比海更深'、'乞力马扎罗的雪'）。法兰绒冲泡过程赏心悦目。意式同样出色——拿铁丝滑带酒渍葡萄干甜感。从进门到离开都是完整的风格体验。"
+      },
+      {
+        rank: 13,
+        name: "纽巷咖啡 SOFTFOCUS COFFEE",
+        tagline: "25楼的咖啡友会客厅",
+        addr: "徐汇区襄阳南路500号巴黎时韵2511室",
+        desc: "隐藏在高层写字楼中，仅周末开放（店主平日忙于烘豆）。自烘焙品牌，每款豆子有独特名称和诗句卡片。整体浅烘，质感温柔顺滑。新推'热冰滴'。深受专业咖啡师喜爱，是周末聚会据点。"
+      },
+      {
+        rank: 14,
+        name: "Mia&Clement's Brand (MCB)",
+        tagline: "毫不妥协，每一杯出品都个性鲜明",
+        addr: "静安区惠园路472号",
+        desc: "有争议但对爱好者而言出品卓越。店主经验丰富，每杯投入100%专注。吧台上5台磨豆机（DITTING KR804、Black Eagle等）。提供稀有饮品如意式玛奇朵、康宝蓝、piccolo。还提供Kono式手冲（日本Kono家族用纸模拟法兰绒的方法），128元起。注水手法极具观赏性。"
+      },
+      {
+        rank: 15,
+        name: "BREW ISLAND 煮屿",
+        tagline: "精致咖啡栖息的小岛",
+        addr: "虹口区溧阳路739号",
+        desc: "咖啡界的Fine Dining。小吧台配4台磨豆机、3套水系统。从点单到出品有专业引导。店主是国内最早一批精品咖啡从业者。浅烘、低浓度、温柔风格，定制杯具专为香气和顺滑感设计。精品SOE意式。起价70元——不是日常外带，而是完整的咖啡鉴赏体验。"
+      },
+      {
+        rank: 16,
+        name: "AtticLab By LeanVoice 嶺聲",
+        tagline: "设计师的私人咖啡空间",
+        addr: "徐汇区武康路98号（需预约；微信：SLAYCOMPANY）",
+        desc: "隐藏在武康路老洋房阁楼中。复古唱片、胶片相机、设计感灯具家具、满墙滤杯。豆单以相册中照片形式呈现。店主烘焙经验丰富（为许多知名咖啡馆供豆）。浅烘、温柔风格，强调从热到冷的香气与平衡。空间小需预约。"
+      },
+      {
+        rank: 17,
+        name: "page coffee",
+        tagline: "充满童趣的咖啡妙妙屋",
+        addr: "静安区陕西北路495号",
+        desc: "紧邻历史建筑何东公馆的绿色小店面。可爱外表下藏着硬核菜单——手冲集合国际顶级瑰夏（阿联酋Archers、香港Craft）。不同豆子搭配不同滤杯。使用APAX LAB矿泉水调整风味。WBC 2025世界冠军同款瑰夏有售。Jelly Cat玩偶、Mui Board灯。虽小但有天窗灯的洗手间。"
+      },
+      {
+        rank: 18,
+        name: "RIGHT HERE RIGHT NOW 来喝来闹",
+        tagline: "眼光独到的精品咖啡买手店",
+        addr: "静安区奉贤路194-2号",
+        desc: "最多同时备有60+款豆子（现已略有精简）。汇集国内外最热品牌（香港oma、荷兰Friedhats）。店主上游资源丰富，常安排品牌联名和限定。咖啡师阿椒熟悉每款豆子，强调甜感和香气。氛围轻松，装饰古灵精怪。"
+      },
+      {
+        rank: 19,
+        name: "村口大树",
+        tagline: "一喝就懂的幸福特调",
+        addr: "黄浦区长乐路368号",
+        desc: "2021年凭一杯气泡爱尔兰咖啡特调一炮而红。上海最受好评的创意特调店之一。研发团队擅长解构熟悉食材，采用澄清预调形式呈现易饮美味。例：'24辣椒芒果'——透明液体却有惊人的芒果椰子浓郁感，杯沿还有辣椒的热度。"
+      },
+      {
+        rank: 20,
+        name: "雨山咖啡",
+        tagline: "简单呈现一杯日常好咖啡",
+        addr: "徐汇区零陵路899号一楼大厅 / 吴兴路26号",
+        desc: "连续7年上榜。不追潮流。4款经典产区SOE意式豆，覆盖浅到深烘。手冲专注经典水洗产区，追求干净通透的风味。两家店氛围略有不同。经营超10年——是坚守初心的最佳证明。"
+      }
+    ]
+  },
+  {
+    category: "\u2b50 另外30家各有所长",
+    items: [
+      { rank: 21, name: "咖啡莱了Combo专门店", tagline: "丰富的自烘焙手冲+有趣的创意特调", addr: "徐汇区建国西路310号", desc: "" },
+      { rank: 22, name: "BIG SUR COFFEE", tagline: "环境舒适的自烘专门店，资源丰富名庄很多", addr: "永嘉路277号 / 黄浦区蒙自路220号3幢-1室", desc: "" },
+      { rank: 23, name: "沼泽咖啡", tagline: "热门外豆为主的暗黑系精品手冲，意式也好喝", addr: "徐汇区五原路117号", desc: "" },
+      { rank: 24, name: "CaptainGeorge风味博物馆", tagline: "乔治队长冠军店，环境一流出品有创意", addr: "徐汇区太原路236号", desc: "" },
+      { rank: 25, name: "月球咖啡/绿屋", tagline: "复古咖啡小屋，意式、手冲和甜品都不错", addr: "徐汇区永嘉路527弄1号", desc: "" },
+      { rank: 26, name: "三花猫·咖啡与果子工作室", tagline: "温馨的家庭小店，推荐红豆吐司和果子", addr: "徐汇区天平路91弄52号", desc: "" },
+      { rank: 27, name: "田咖啡", tagline: "氛围棒的自烘焙手冲专门店，豆单和器具很丰富", addr: "徐汇区新乐路70弄66号201室", desc: "" },
+      { rank: 28, name: "BATHE COFFEE", tagline: "搭配复杂、创意新奇的人气特调专门店", addr: "徐汇区永康路70号", desc: "" },
+      { rank: 29, name: "MANUAL ESPRESSO BAR", tagline: "潮人聚集的街头咖啡摊，经典意式出品", addr: "徐汇区延庆路15号", desc: "" },
+      { rank: 30, name: "Pincle coffee+ 拼一口咖啡", tagline: "画风可爱的烘焙冠军店，手冲咖啡有意思", addr: "徐汇区永康路118号", desc: "" },
+      { rank: 31, name: "大小乐咖啡商店", tagline: "家庭氛围浓厚的日式咖啡屋，推荐奶咖", addr: "徐汇区永嘉路52号", desc: "" },
+      { rank: 32, name: "T12 Lab", tagline: "咖啡氛围浓厚的老牌小馆，意式可以搭配点心", addr: "徐汇区乌鲁木齐南路288号5楼102", desc: "" },
+      { rank: 33, name: "旺达WUNDER", tagline: "小而美的人气咖啡屋，意式和手冲都丰富", addr: "黄浦区茂名南路161号", desc: "" },
+      { rank: 34, name: "BLACKSHEEP ESPRESSO", tagline: "专注浅烘出品，环境精致舒适", addr: "黄浦区茂名南路124号", desc: "" },
+      { rank: 35, name: "coffee by sadside", tagline: "设计感十足的文艺mini咖啡馆，经典产区意式和手冲", addr: "黄浦区巨鹿路284-1号", desc: "" },
+      { rank: 36, name: "Omnibus Coffee", tagline: "选择丰富的自烘焙小店，意式、手冲和创意咖啡兼有", addr: "黄浦区云南北路16号", desc: "" },
+      { rank: 37, name: "CanCanLand by CAN COMPANY", tagline: "环境舒适创意十足的特调店", addr: "黄浦区瑞金二路272-1号", desc: "" },
+      { rank: 38, name: "Coffee Spot", tagline: "稳定输出一豆三喝的街头精品咖啡馆", addr: "静安区北京西路838弄4号", desc: "" },
+      { rank: 39, name: "GMS咖啡", tagline: "豆单丰富设备有趣的小店，能喝到竞赛级咖啡同款", addr: "静安区陕西北路143号", desc: "" },
+      { rank: 40, name: "Are Coffee Roasters Living Room", tagline: "北欧风自烘焙咖啡会客厅", addr: "静安区襄阳北路44弄3号", desc: "" },
+      { rank: 41, name: "NANA COFFEE", tagline: "菜场角落的复古社区店，自烘手冲选择多多", addr: "静安区老沪路177-2号", desc: "" },
+      { rank: 42, name: "SWEETBACK COFFEE", tagline: "意式出品比较稳的社区店", addr: "长宁区法华镇路889号", desc: "" },
+      { rank: 43, name: "群暮 Coffee Laboratory", tagline: "精品咖啡与日式甜品结合的创意实验室", addr: "长宁区平武路SPACE203B", desc: "" },
+      { rank: 44, name: "飲んべえ 法兰绒手冲咖啡", tagline: "纯正的日式咖啡屋，原汁原味的日式深烘体验", addr: "长宁区水城南路17号万科广场三楼", desc: "" },
+      { rank: 45, name: "eggs CORN 玉米蛋糕", tagline: "专做玉米元素的创意咖啡，简单有趣", addr: "长宁区镇宁路9号102室", desc: "" },
+      { rank: 46, name: "王不二", tagline: "宝山之光，咖啡简单日常，推荐自制水果风味拿铁", addr: "宝山区大华路355号", desc: "" },
+      { rank: 47, name: "CORE COFFEE", tagline: "奶咖和超萃水平在线，杨浦之光", addr: "杨浦区国安路758弄", desc: "" },
+      { rank: 48, name: "一张桌子", tagline: "温馨社区小店，提供经典产地咖啡和自制点心", addr: "虹口区四平路421弄19号101", desc: "" },
+      { rank: 49, name: "after coffee", tagline: "资深咖啡师烘豆的精品咖啡馆，意式和手冲都不错", addr: "浦东新区东方路796号九六广场1楼156B", desc: "" },
+      { rank: 50, name: "COFFE CUBE", tagline: "快闪专门店，一家店铺遍世界各地精品咖啡馆", addr: "浦东新区世纪大道119号陆家嘴中心绿地西门", desc: "" }
+    ]
+  }
+];
+
+function render(filter = '') {
+  const container = document.getElementById('content');
+  let html = '';
+  const lf = filter.toLowerCase();
+
+  data.forEach(cat => {
+    let catHtml = '';
+    let catHasMatch = false;
+
+    cat.items.forEach(item => {
+      const match = !filter ||
+        item.name.toLowerCase().includes(lf) ||
+        item.tagline.toLowerCase().includes(lf) ||
+        item.addr.toLowerCase().includes(lf) ||
+        item.desc.toLowerCase().includes(lf);
+
+      if (match) {
+        catHasMatch = true;
+        const descHtml = item.desc
+          ? `<div class="coffee-desc">${item.desc}</div>`
+          : '';
+        catHtml += `
+          <div class="coffee-card" data-name="${item.name}">
+            <div class="card-header">
+              <div class="card-main">
+                <span class="coffee-rank">${item.rank}</span>
+                <div class="coffee-name" onclick="copyName('${item.name.replace(/'/g, "\\'")}')">${item.name}</div>
+                <div class="coffee-tagline">${item.tagline}</div>
+                <div class="coffee-addr">${item.addr}</div>
+                ${descHtml}
+              </div>
+              <button class="copy-btn" onclick="copyName('${item.name.replace(/'/g, "\\'")}', this)">复制名称</button>
+            </div>
+          </div>`;
+      }
+    });
+
+    if (catHasMatch) {
+      html += `<div class="category">${cat.category}</div>${catHtml}`;
+    }
+  });
+
+  container.innerHTML = html;
+}
+
+function copyName(name, btn) {
+  navigator.clipboard.writeText(name).then(() => {
+    showToast('已复制: ' + name);
+    if (btn) {
+      btn.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '复制名称';
+        btn.classList.remove('copied');
+      }, 1500);
+    }
+  });
+}
+
+function copyAllNames() {
+  const names = [];
+  data.forEach(cat => cat.items.forEach(item => names.push(item.name)));
+  navigator.clipboard.writeText(names.join('\n')).then(() => {
+    showToast('已复制全部 ' + names.length + ' 家咖啡店名');
+  });
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 1500);
+}
+
+function filterShops(value) {
+  render(value);
+}
+
+render();
+</script>
+</body>
+</html>

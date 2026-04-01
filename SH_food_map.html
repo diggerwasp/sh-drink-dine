@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上海美食地图 - 100+家真爱好店</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        #header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+        }
+        #header h1 { font-size: 20px; }
+        #header .stats { font-size: 13px; opacity: 0.9; }
+        #map { height: calc(100vh - 55px); width: 100%; }
+        .leaflet-popup-content { max-width: 300px; line-height: 1.6; font-size: 13px; }
+        .leaflet-popup-content b { font-size: 15px; color: #c0392b; }
+        .leaflet-popup-content a { color: #e74c3c; text-decoration: none; }
+        .leaflet-popup-content a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <h1>🍜 上海美食地图</h1>
+        <span class="stats">共标注 25 / 102 家餐厅</span>
+    </div>
+    <div id="map"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script>
+        var map = L.map('map').setView([31.180130004000002, 121.40687014000002], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap',
+            maxZoom: 18
+        }).addTo(map);
+
+        var markers = L.markerClusterGroup();
+  L.marker([31.2366616, 121.5487134]).addTo(markers).bindPopup("<b>惠食佳</b><br>📍 陆家嘴金融贸易中心区城市管理委员会办公室, 苗圃路, 洋泾街道, 泾南, 浦东新区, 上海市, 200135, 中国<br><small>如果想在上海吃一顿妥帖经典的粤菜，若有稍微正式的宴请需求的，我们第一选择还是惠食佳（当然预算更高的，就另说）。 炖汤文火慢炖，能喝出食材自己的鲜味；招牌的啫啫煲，猛火快攻，镬气十；茶点的出品，比一般的</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653020262&idx=1&sn=ec8d1b56be7258739efdfb075dd57acc&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.1427359, 121.8041131]).addTo(markers).bindPopup("<b>港季</b><br>📍 管理与出餐效率上，也或许可以做好更全面的准备，消费者体验也会更佳。<br><small>茶餐厅，除了大家耳熟能详的老店，我们喜欢去新荣记旗下的港季，技术水准在线、价格也对得起出品。 店里的招牌，港式烧腊，出品很正点；XO酱干炒牛河、菠萝咕咾肉、菠萝包陈皮红豆沙等港式茶餐厅的标配，也基本都</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653663995&idx=1&sn=566184ec7997d323ea4f40806fd9ac60&token=1394274775&lang=zh_CN&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.2833774, 121.3042195]).addTo(markers).bindPopup("<b>南北湘</b><br>📍 长寿路街道上海国际时尚教育中心-K楼<br><small>去年开出的南北湘，从广粤家常菜到主厨融合炒菜都有，调味风格多样，鲜甜咸香微辣眯道为主（吃辣菜鸟友好）。 冷起来的时候，很爱来这里喝一碗五指毛桃海底椰鸡煲，用的是广东阳江养足了280天的煽鸡，还要放足量</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653766731&idx=1&sn=368c8939b0e0d9475399a64c7ebbd5b2&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([30.9633566, 121.2602174]).addTo(markers).bindPopup("<b>威皇</b><br>📍 是有点远的（在开车二十多公里的沈杜公路），不算惊艳，但便宜又落胃，推荐鸡杂爱好者试试。<br><small>一家是威皇，的确是冬天想吃甜甜醉鸡煲习惯性想到的选择。用花雕酒煲鸡，酒香鸡香缠绵交错，各种小海鲜和热气牛肉也是挺新鲜的，小炒也不错吃，价格也实惠。 另一家是煲山海，主打广式啫啫煲，热煲从玻璃明档厨房送</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653692989&idx=1&sn=24c216091f391eccf748d64476c95e3b&token=1394274775&lang=zh_CN&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.4073905, 121.4848384]).addTo(markers).bindPopup("<b>煲山海</b><br>📍 新华路街道定西路591号(定西路新华路交叉口)<br><small>另一家是煲山海，主打广式啫啫煲，热煲从玻璃明档厨房送上餐桌，不消半分钟，吃的就是一口热气。 沙姜啫清远鸡等各种煲仔肯定必点，也推荐来点鲜甜的丝瓜粥水，和香喷喷的煎蚝烙，能吃得很舒心。 如果想吃点海鲜犒</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653713453&idx=1&sn=d4782022bd0f29055d3693dbf3886815&token=1394274775&lang=zh_CN&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.0371144, 120.9158383]).addTo(markers).bindPopup("<b>升记</b><br>📍 杨宅路85号<br><small>也有做广式猪杂粥的升记，食材新鲜，部位选择较多，猪杂都是老板每天从批发市场亲自挑的。 虽然粥底和火候还有进步空间，但总体水准在线，不错的夜宵选择，爱吃猪杂的朋友可以试试。 煲仔饭的话，市区不二推荐是陶</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653748415&idx=1&sn=2daa6ee4a84869f6802beab766500147&token=1394274775&lang=zh_CN&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.3066263, 121.5079226]).addTo(markers).bindPopup("<b>佳记</b><br>📍 胡姬兰新加坡风味餐厅(五角场店), 智星路, 杨浦区, 五角场, 上海市, 200433, 中国<br><small>更小众的啫粉，惠食佳旗下的佳记出品不错。用的是地道猪肠粉，口感软糯米香扎实。 我们最喜欢的是招牌牛杂啫粉，地道老广味，咸里带点微甜，细腻又复杂的酱香，极具辨识度；汤粉也不错，汤底清鲜度出彩，加料也很丰</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653166826&idx=1&sn=59cbc00b290644f19765cab28cfa5c86&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.1383373, 121.3219842]).addTo(markers).bindPopup("<b>刘卜</b><br>📍 安博上海九亭物流中心, 庄家社区, 上海市, 中国<br><small>卤鹅店推荐刘卜，正统的潮州溪口味道，拒绝改良，从鹅到卤水，可以说是0.85:1高还原度再现潮州老店的滋味。 鹅是自家鹅厂养出的狮头鹅，卤水是传承了超过50年的老卤，香气内敛低调，滋味深厚而不浊。 如果</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653665144&idx=1&sn=eee502ea4aa297c323074c8443e9f34b&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.2625298, 121.502603]).addTo(markers).bindPopup("<b>遇外滩</b><br>📍 上海家化联合股份有限公司, 东余杭路, 北外滩街道, 提篮桥, 上海市, 200082, 中国<br><small>想感受福建食材的豪华和烹饪的精致，首选遇外滩，它家能吃到福建各个城市的特色食材，比如东山手钓鱿鱼、鲟龙鱼筋、河田鸡等等。 提前点单更有许多惊喜，后厨底子扎实，调味和搭配都很出彩。 此外也有不少小馆子值</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653812251&idx=1&sn=b9908d5fbc9229b59411244dfb854e2d&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.2421266, 121.5163479]).addTo(markers).bindPopup("<b>竹屋</b><br>📍 吴氏民宅, 陆家嘴街道, 浦东新区, 上海市, 中国<br><small>竹屋也是市区百吃不厌的晚餐选择，价格实惠，几道小炒做得尤其不错。 小炒鸡胗每次必点，放了青椒和野山椒，又加入了蒜薹段，下饭下酒；鱼香肉丝味型正，咸酸甜辣兼有，蒜姜香也明显；还有火爆黄喉、蛋汤都地道。 </small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653211537&idx=1&sn=e316c0289c09ef494dc8316298061bef&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.2931287, 121.2959688]).addTo(markers).bindPopup("<b>湘椒</b><br>📍 闵行区吴中路618号<br><small>如果想吃点洋气湘菜又想喝点小酒，湘椒也不错。 它家整体出品要更精致，细节上也有更多小巧思。比如捞汁黄喉或腰花，会放大量木姜子油；夏季也会从云南采购菌子，结合湖南口味做特别菜单。</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653794057&idx=1&sn=1e4b4bf0b9a4a1a272a501f6d0e86872&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.222111, 121.3548178]).addTo(markers).bindPopup("<b>湘御</b><br>📍 重装开业，升级菜单后多了不少本地特色小炒。<br><small>除了我们推荐了一百次的亲亲米粉之外，上海还有一家炒菜做很好的米粉店湘御，店虽小，但老板做的用心，很多食材都是从湘潭运过来，米粉用到的扁粉也是托人从太仓做了每天运到上海。 小炒肉、牛蛙这种经典湘菜都过关</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653689486&idx=1&sn=1e8883fa27dd3294136f0390c94e4b1d&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.0011143, 121.2941722]).addTo(markers).bindPopup("<b>菁菁有味</b><br>📍 美施威尔洁净室系统产品（上海）有限公司, 北闵路, 车墩镇, 松江区, 上海市, 201611, 中国<br><small>上海的湖北菜少得可怜，菁菁有味算是难得的独苗，主打恩施特色菜，擅长用各种特色调味料，开胃下饭，够土够香够正宗。 肉末合渣，可能是上海独一份，是保留了豆渣的豆浆搭配红油肉末；用玉米和辣椒发酵的鮓广椒，炒</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653594794&idx=1&sn=49883e14aa5273cf1aa2431c53964941&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.2806099, 121.4803687]).addTo(markers).bindPopup("<b>刘和园</b><br>📍 上外海外合作学院/教育部出国留学人员培训部, 东体育会路, 虹口区, 曲阳, 上海市, 200083, 中国<br><small>平价选手里，刘和园是我们最常回访的，宣化路老店开了十几年，如今在淮海路又开了新店，有老店特色，还多了不少新菜。 文山酸汤鸡和豆浆鸡算是上海独家，汤底浓鸡肉嫩。蘸水格外妙，放了腐乳、木姜子等一大波香料，</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653293782&idx=1&sn=628e3675a8ac2a2c32d66ddf0dcfa267&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([30.7970043, 120.9213558]).addTo(markers).bindPopup("<b>傣着园</b><br>📍 上海人才创业园, 嘉善大道, 嘉善县, 大云镇产业园区, 大云村, 嘉兴市, 浙江省, 中国<br><small>还有一家烧烤很不错的云南小店叫傣着园，虽然远在金山，但的确是我们在上海吃过最出彩的傣族烧烤之一。 猪心、猪腰、猪皮，一头猪只串得出两串的超小众猪xx都有......全部是老板自己切分再手工穿串，精细度</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653671308&idx=1&sn=c7f4289145f55a3d368a22d9d8a81c45&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.3218441, 121.5159298]).addTo(markers).bindPopup("<b>豆濮园</b><br>📍 信息都整理成卡片放在文末了，话不多说了，一起看看有哪些👇<br><small>比如豆濮园的这碗酸甜口的凉拌米线，酸味比很多云南小吃店里的正，用到一味灵魂地道调料，云南澄江的梨醋🍐，由梨子发酵的果醋，增添非常明亮的果酸。 小顾烧洋芋，用的是是老板云南老家的曲靖大洋芋，口感确实比平</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653803560&idx=1&sn=3a06fcc5f4429b038bc8f592e47f3f9a&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.2624721, 121.4987588]).addTo(markers).bindPopup("<b>滇小伙</b><br>📍 小杨生煎（上滨生活广场店）, 岳州路, 嘉兴路街道, 虹镇, 上海市, 200080, 中国<br><small>滇小伙的百香果烧肉米线，用酸甜多汁的百香果，搭配火烧后捣碎的番茄和线椒，鲜辣清香，还有一点撩人的炙烤气息。 广西菜 广西菜不只有螺蛳粉！浦东的桂林板路，会告诉你好吃的广西菜是什么样。</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653812251&idx=1&sn=b9908d5fbc9229b59411244dfb854e2d&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.2198148, 121.4436698]).addTo(markers).bindPopup("<b>席家花园</b><br>📍 襄阳北路52号（近长乐路）<br><small>一是席家花园，老洋房里开本帮菜的早期代表，作为精品本帮菜，还融合了海派西餐、浙菜、淮扬菜的做法，好吃也不会太烧钱。 苔条黄鱼、太子青豆泥、香橙排骨等小菜，都是家常中又带点巧思，很适合带朋友来吃。 豪生</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653081659&idx=1&sn=3283c2ee31d926fe1861a1c000efe8bc&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.210868, 121.4023565]).addTo(markers).bindPopup("<b>珊岛</b><br>📍 远到想骂人，我们还是愿意专门去吃。<br><small>还有珊岛，市区的崇明菜馆，每种食材，几乎都有特别的供应渠道，买不到好的，宁可自己花时间做， 比如红烧肉，指定用崇明特产的沙乌头猪做，质地更细嫩多汁，甜入口咸收口，味道标志；糟烧鱼，用的是自家陈酿了近十</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653149551&idx=1&sn=9252017091782131f2f277484921b938&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.221596, 121.2998913]).addTo(markers).bindPopup("<b>菘竹香</b><br>📍 上海外国语大学闵行外国语中学, 华翔路, 新虹街道, 华漕镇, 闵行区, 上海市, 201107, 中国<br><small>今年意外挖到一家上海人开的创意面馆菘竹香，略带点云贵风格，全部出品都很真材实料。 推荐这碗全家福牛肉面，汤头是每天用60斤牛骨，以及拼配的香料和药材熬制的，十分香浓；浇头包括牛肉、牛杂、牛排骨，约30</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653803560&idx=1&sn=3a06fcc5f4429b038bc8f592e47f3f9a&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.244124, 121.560599]).addTo(markers).bindPopup("<b>胶东渔村</b><br>📍 上海市浦东新区特殊教育学校, 羽山路, 金杨新村街道, 浦东新区, 上海市, 200135, 中国<br><small>一家浦东的胶东渔村，海鲜从烟台直送，除了鲁系海鲜馆标配的鸟贝、海肠，还有上海难得一见的海葵、深海鱼肚。很适合拉上三五好友，人均100元左右就能吃满足。 点单有技巧，扇贝肉、八爪鱼、海螺片选爆炒、温拌、</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653211537&idx=1&sn=e316c0289c09ef494dc8316298061bef&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([30.8485573, 121.5078441]).addTo(markers).bindPopup("<b>青岛海鲜</b><br>📍 虹桥镇紫藤路254、256号<br><small>另一家是虹桥的青岛海鲜，更擅长做炒菜。 爆炒扇贝丁，用洋葱和青椒爆炒，香气逼人；大白菜炒虾，胶东白菜脆嫩多汁且非常甜，和虾一起烧，鲜美温柔；杂鱼贴饼，用了安康鱼尾、鲽鱼和鲳鱼三种杂鱼，是更多维的鲜美。</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653223267&idx=1&sn=7cfe4c6174c966541b666fc182bf9be2&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.1957112, 121.3786918]).addTo(markers).bindPopup("<b>虹梅路</b><br>📍 虹梅路3297弄华光花园78号<br><small>这家开在虹梅路的随时见，也是我们很喜欢的一家台湾融合小馆子。 尤其喜欢生蚵油条饭，典型的台湾底子，上海料子。蚵仔的鲜、韭菜的辛香和油条的香层层叠加；其他创意菜也是不错。 再来推荐三家比较小众的福建菜。</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653820474&idx=1&sn=a39bea329d1b40ab0e2461a003057464&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.1486815, 121.6197921]).addTo(markers).bindPopup("<b>泰式船面</b><br>📍 太和楼, 川周公路, 人南村, 康桥镇, 浦东新区, 上海市, 201315, 中国<br><small>还有一碗浓郁诱人的泰式船面，吃起来是泰国那种又鲜香又复杂，时而醇厚时而清新的风格，感觉每一口都有变化！ 轻食汉堡三明治 编辑部最爱的六十六汉堡，卖着连锁店的价格，操着Fine Dining的心。</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653812251&idx=1&sn=b9908d5fbc9229b59411244dfb854e2d&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+  L.marker([31.2153565, 121.4307392]).addTo(markers).bindPopup("<b>SENSO</b><br>📍 Senso, 曹家堰路, 江苏路街道, 曹家堰, 长宁区, 上海市, 200052, 中国<br><small>喜欢吃手工意面的朋友，首推老牌意大利餐厅SENSO，它家开了很多年，有很多更小众的意大利面品类。 比如这盘手工意大利面卷Rosette，就很少有餐厅在做。铺满盘底的奶酪+裹着烟熏咸肉、芝士酱和节瓜的手</small><br><a href=\"https://mp.weixin.qq.com/s?__biz=MjM5Mzc5NTk1OQ==&mid=2653789166&idx=1&sn=534db123512e201e0e35df6e1e208036&scene=21#wechat_redirect\" target=\"_blank\">查看详细测评</a>");
+
+        map.addLayer(markers);
+    </script>
+</body>
+</html>
